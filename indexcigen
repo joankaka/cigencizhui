@@ -1,0 +1,261 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>词根闪卡学习法</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-sub: #64748b;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 0;
+            color: var(--text-main);
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        #app {
+            max-width: 480px;
+            margin: 0 auto;
+            min-height: 100vh;
+            background: var(--bg-color);
+            position: relative;
+            overflow-x: hidden;
+            box-shadow: 0 0 20px rgba(0,0,0,0.05);
+        }
+
+        /* 页面切换控制 */
+        .view {
+            width: 100%;
+            background: var(--bg-color);
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s;
+            padding-bottom: 30px;
+            box-sizing: border-box;
+        }
+
+        #page1 { transform: translateX(0); opacity: 1; position: relative;}
+        #page2 { transform: translateX(100%); display: none; position: absolute; top: 0; left: 0; z-index: 10; min-height: 100vh;}
+        
+        .show-page2 #page1 { transform: translateX(-30%); opacity: 0; pointer-events: none; }
+        .show-page2 #page2 { transform: translateX(0); }
+
+        /* --- Page 1 --- */
+        .header {
+            padding: 20px 20px 15px;
+            background: var(--card-bg);
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        .header-top { display: flex; justify-content: space-between; align-items: flex-start; }
+        .header h1 { margin: 0; font-size: 22px; font-weight: 700; }
+        .header p { margin: 5px 0 15px; font-size: 13px; color: var(--text-sub); }
+        
+        .refresh-btn {
+            background: #f1f5f9; color: var(--primary); border: none; padding: 8px 12px;
+            border-radius: 20px; font-size: 13px; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; gap: 4px; transition: all 0.2s;
+        }
+        .refresh-btn:active { transform: scale(0.95); background: #e2e8f0; }
+
+        .tabs-container { display: flex; background: #f1f5f9; padding: 4px; border-radius: 10px; }
+        .tab-btn {
+            flex: 1; padding: 10px 0; text-align: center; border: none;
+            background: transparent; font-size: 14px; font-weight: 600;
+            color: var(--text-sub); border-radius: 8px; cursor: pointer; transition: all 0.2s;
+        }
+        .tab-btn.active { background: var(--card-bg); color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+
+        .list-container { padding: 15px; display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+
+        .affix-card {
+            background: var(--card-bg); border-radius: 12px; padding: 20px 16px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04); cursor: pointer;
+            border: 2px solid transparent; transition: all 0.2s; position: relative; text-align: center;
+        }
+        .affix-card:active { transform: scale(0.96); }
+        .affix-text { font-size: 20px; font-weight: bold; margin: 0; color: var(--text-main); }
+        
+        .mastered-badge {
+            position: absolute; top: 10px; right: 10px; width: 10px; height: 10px;
+            background: var(--success); border-radius: 50%; display: none;
+        }
+        .affix-card.mastered .mastered-badge { display: block; }
+        .affix-card.mastered { border-color: rgba(16, 185, 129, 0.3); background: #f0fdf4; }
+
+        /* --- Page 2 --- */
+        .nav-bar {
+            padding: 15px; display: flex; align-items: center; gap: 10px;
+            background: var(--card-bg); position: sticky; top: 0; z-index: 5; border-bottom: 1px solid #e2e8f0;
+        }
+        .back-btn {
+            background: none; border: none; font-size: 16px; color: var(--primary);
+            font-weight: 600; cursor: pointer; padding: 5px 10px 5px 0; display: flex; align-items: center;
+        }
+        .nav-title { font-weight: 600; font-size: 16px; margin: 0 auto; padding-right: 40px;}
+
+        /* 内容过渡动画容器 */
+        .detail-content { padding: 15px; transition: opacity 0.2s ease-in-out; }
+
+        .info-card {
+            background: var(--card-bg); border-radius: 16px; padding: 20px;
+            margin-bottom: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .big-affix {
+            font-size: 32px; font-weight: 800; color: var(--primary); text-align: center;
+            margin: 0 0 20px 0; border-bottom: 1px dashed #e2e8f0; padding-bottom: 15px;
+        }
+        .example-title { font-size: 13px; color: var(--text-sub); margin-bottom: 12px; font-weight: 600; }
+        
+        #example-container { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        
+        .example-item {
+            padding: 12px; background: #f1f5f9; border-radius: 8px; border-top: 4px solid var(--primary); 
+            display: flex; flex-direction: column; cursor: pointer; transition: background 0.2s, transform 0.1s;
+        }
+        .example-item:active { background: #e2e8f0; transform: scale(0.98); }
+        
+        .ex-header { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; flex-wrap: wrap; }
+        .ex-word { font-size: 16px; font-weight: bold; margin: 0; color: var(--text-main); }
+        .ex-phonetic { font-size: 12px; color: #64748b; font-family: 'Arial', sans-serif; }
+        .sound-icon { font-size: 14px; margin-left: auto; filter: grayscale(100%); opacity: 0.6; }
+        .example-item:active .sound-icon { filter: grayscale(0%); opacity: 1; transform: scale(1.1); }
+
+        .ex-mean { font-size: 12px; color: var(--text-sub); margin: 0; }
+        .ex-split { 
+            font-size: 13px; color: #94a3b8; font-family: monospace; font-weight: 600;
+            letter-spacing: 1px; margin-top: auto; padding-top: 8px; display: block;
+        }
+
+        .quiz-card {
+            background: var(--card-bg); border-radius: 16px; padding: 20px; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .quiz-question { font-size: 15px; font-weight: 600; margin: 0 0 15px 0; }
+        
+        #options-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .option-btn {
+            display: flex; align-items: center; justify-content: center; width: 100%;
+            padding: 14px 8px; background: #f8fafc; border: 2px solid #e2e8f0;
+            border-radius: 10px; font-size: 14px; color: var(--text-main); text-align: center;
+            font-weight: 500; cursor: pointer; transition: all 0.2s; line-height: 1.3; min-height: 48px;
+        }
+        .option-btn:active { transform: scale(0.96); background: #f1f5f9; }
+        
+        /* 选项状态 */
+        .option-btn.correct { background: #d1fae5; border-color: var(--success); color: #065f46; }
+        .option-btn.wrong { background: #fee2e2; border-color: var(--danger); color: #991b1b; }
+        
+        .quiz-feedback { text-align: center; font-weight: bold; margin-top: 15px; min-height: 20px; display: none; }
+
+        /* 答完后显示的操作按钮组 */
+        .post-action-group { display: flex; gap: 12px; margin-top: 20px; display: none; animation: fadeIn 0.4s ease; }
+        .action-btn {
+            flex: 1; padding: 14px 0; border-radius: 10px; font-size: 15px; font-weight: bold;
+            cursor: pointer; border: none; text-align: center; transition: all 0.2s;
+        }
+        .action-btn:active { transform: scale(0.95); }
+        .btn-back { background: #e2e8f0; color: var(--text-main); }
+        .btn-next { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3); }
+
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .shake { animation: shake 0.4s; }
+    </style>
+</head>
+<body>
+    <audio id="tts-audio-engine" style="display: none;"></audio>
+
+    <div id="app">
+        <!-- 页面 1 -->
+        <div id="page1" class="view">
+            <div class="header">
+                <div class="header-top">
+                    <div>
+                        <h1>词根词缀图鉴</h1>
+                        <p id="mastery-status">全库 120词 | 进度: 0/120</p>
+                    </div>
+                    <button class="refresh-btn" onclick="generateRandomBatch()">🔄 换一批</button>
+                </div>
+                <div class="tabs-container">
+                    <button class="tab-btn active" id="tab-prefix" onclick="switchTab('前缀', this)">前缀 (20)</button>
+                    <button class="tab-btn" id="tab-root" onclick="switchTab('词根', this)">词根 (20)</button>
+                    <button class="tab-btn" id="tab-suffix" onclick="switchTab('后缀', this)">后缀 (20)</button>
+                </div>
+            </div>
+            <div class="list-container" id="list-container"></div>
+        </div>
+
+        <!-- 页面 2 -->
+        <div id="page2" class="view">
+            <div class="nav-bar">
+                <button class="back-btn" onclick="goBack()">❮ 返回</button>
+                <div class="nav-title">词元学习</div>
+            </div>
+            <div class="detail-content" id="detail-content">
+                <div class="info-card">
+                    <h2 class="big-affix" id="detail-title">re-</h2>
+                    <div class="example-title">点击卡片播放标准发音 🔊：</div>
+                    <div id="example-container"></div>
+                </div>
+                <div class="quiz-card">
+                    <p class="quiz-question">选择 <strong id="quiz-target" style="color:var(--primary)">re-</strong> 的正确含义：</p>
+                    <div id="options-container"></div>
+                    <div class="quiz-feedback" id="quiz-feedback"></div>
+                    <!-- 调整：无论对错，答完即显示这两个按钮 -->
+                    <div class="post-action-group" id="post-actions">
+                        <button class="action-btn btn-back" onclick="goBack()">返回列表</button>
+                        <button class="action-btn btn-next" id="btn-next" onclick="goNext()">下一个 ❯</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- 带有音标的 120 词库 ---
+        const ALL_DATA = [
+            // ================= 40 个前缀 =================
+            { id: 'p1', type: '前缀', text: 're-', examples: [{ word: 'return', phonetic: '/rɪˈtɜːrn/', meaning: '返回', split: 're + turn' }, { word: 'rebuild', phonetic: '/ˌriːˈbɪld/', meaning: '重建', split: 're + build' }], correctMeaning: '向后，再一次', options: ['在...之前', '向后，再一次', '过度，超过', '在...之间'] },
+            { id: 'p2', type: '前缀', text: 'pre-', examples: [{ word: 'predict', phonetic: '/prɪˈdɪkt/', meaning: '预测', split: 'pre + dict' }, { word: 'prepare', phonetic: '/prɪˈper/', meaning: '准备', split: 'pre + pare' }], correctMeaning: '在...之前，提前', options: ['向内，进入', '在...之前，提前', '共同，一起', '否定，相反'] },
+            { id: 'p3', type: '前缀', text: 'un-', examples: [{ word: 'unable', phonetic: '/ʌnˈeɪbl/', meaning: '不能的', split: 'un + able' }, { word: 'unknown', phonetic: '/ʌnˈnoʊn/', meaning: '未知的', split: 'un + known' }], correctMeaning: '不，否定', options: ['在...之下', '向外，出', '不，否定', '跨越，转移'] },
+            { id: 'p4', type: '前缀', text: 'dis-', examples: [{ word: 'dislike', phonetic: '/dɪsˈlaɪk/', meaning: '不喜欢', split: 'dis + like' }, { word: 'disconnect', phonetic: '/ˌdɪskəˈnekt/', meaning: '断开', split: 'dis + connect' }], correctMeaning: '不，分离，相反', options: ['使...化', '在...之间', '不，分离，相反', '共同，一起'] },
+            { id: 'p5', type: '前缀', text: 'in-/im-', examples: [{ word: 'inside', phonetic: '/ˌɪnˈsaɪd/', meaning: '在内部', split: 'in + side' }, { word: 'impossible', phonetic: '/ɪmˈpɑːsəbl/', meaning: '不可能的', split: 'im + possible' }], correctMeaning: '向内，不(否定)', options: ['向外，出', '向内，不(否定)', '超过，超级', '在...之下'] },
+            { id: 'p6', type: '前缀', text: 'ex-', examples: [{ word: 'exit', phonetic: '/ˈeksɪt/', meaning: '出口', split: 'ex + it' }, { word: 'export', phonetic: '/ˈekspɔːrt/', meaning: '出口', split: 'ex + port' }], correctMeaning: '向外，出，前任', options: ['向内，进入', '在...之前', '向外，出，前任', '错误，坏'] },
+            { id: 'p7', type: '前缀', text: 'de-', examples: [{ word: 'decrease', phonetic: '/dɪˈkriːs/', meaning: '减少', split: 'de + crease' }, { word: 'decode', phonetic: '/ˌdiːˈkoʊd/', meaning: '解码', split: 'de + code' }], correctMeaning: '向下，移除，否定', options: ['跨越，转移', '两个，双', '向下，移除，否定', '在...之上'] },
+            { id: 'p8', type: '前缀', text: 'pro-', examples: [{ word: 'progress', phonetic: '/ˈprɑːɡres/', meaning: '进步', split: 'pro + gress' }, { word: 'protect', phonetic: '/prəˈtekt/', meaning: '保护', split: 'pro + tect' }], correctMeaning: '向前，支持，亲', options: ['向后，退', '向前，支持，亲', '不，分离', '使...化'] },
+            { id: 'p9', type: '前缀', text: 'sub-', examples: [{ word: 'subway', phonetic: '/ˈsʌbweɪ/', meaning: '地铁', split: 'sub + way' }, { word: 'submarine', phonetic: '/ˌsʌbməˈriːn/', meaning: '潜水艇', split: 'sub + marine' }], correctMeaning: '在...之下，次要', options: ['在...之上', '在...之间', '在...之下，次要', '跨越，转移'] },
+            { id: 'p10', type: '前缀', text: 'com-/con-', examples: [{ word: 'combine', phonetic: '/kəmˈbaɪn/', meaning: '结合', split: 'com + bine' }, { word: 'connect', phonetic: '/kəˈnekt/', meaning: '连接', split: 'con + nect' }], correctMeaning: '共同，一起，加强', options: ['分离，相反', '共同，一起，加强', '在...之前', '错误，坏'] },
+            { id: 'p11', type: '前缀', text: 'inter-', examples: [{ word: 'internet', phonetic: '/ˈɪntərnet/', meaning: '互联网', split: 'inter + net' }, { word: 'international', phonetic: '/ˌɪntərˈnæʃnəl/', meaning: '国际的', split: 'inter + national' }], correctMeaning: '在...之间，相互', options: ['在...之内', '在...之间，相互', '在...之上', '一半，部分'] },
+            { id: 'p12', type: '前缀', text: 'trans-', examples: [{ word: 'translate', phonetic: '/trænzˈleɪt/', meaning: '翻译', split: 'trans + late' }, { word: 'transport', phonetic: '/ˈtrænspɔːrt/', meaning: '运输', split: 'trans + port' }], correctMeaning: '跨越，转移，改变', options: ['在...之下', '共同，一起', '跨越，转移，改变', '向后，再一次'] },
+            { id: 'p13', type: '前缀', text: 'super-', examples: [{ word: 'superman', phonetic: '/ˈsuːpərmæn/', meaning: '超人', split: 'super + man' }, { word: 'superior', phonetic: '/suːˈpɪriər/', meaning: '优越的', split: 'super + ior' }], correctMeaning: '超过，超级，在...上', options: ['超过，超级，在...上', '在...之下', '错误，坏', '不，否定'] },
+            { id: 'p14', type: '前缀', text: 'anti-', examples: [{ word: 'antibiotic', phonetic: '/ˌæntibaɪˈɑːtɪk/', meaning: '抗生素', split: 'anti + bio + tic' }, { word: 'antiwar', phonetic: '/ˌæntiˈwɔːr/', meaning: '反战的', split: 'anti + war' }], correctMeaning: '反对，抗，防', options: ['支持，亲', '反对，抗，防', '在...之前', '跨越，转移'] },
+            { id: 'p15', type: '前缀', text: 'over-', examples: [{ word: 'overwork', phonetic: '/ˌoʊvərˈwɜːrk/', meaning: '过度工作', split: 'over + work' }, { word: 'overcoat', phonetic: '/ˈoʊvərkoʊt/', meaning: '大衣', split: 'over + coat' }], correctMeaning: '过度，在...之上', options: ['在...之下', '向内，进入', '过度，在...之上', '一半，部分'] },
+            { id: 'p16', type: '前缀', text: 'mis-', examples: [{ word: 'mistake', phonetic: '/mɪˈsteɪk/', meaning: '错误', split: 'mis + take' }, { word: 'misunderstand', phonetic: '/ˌmɪsʌndərˈstænd/', meaning: '误解', split: 'mis + understand' }], correctMeaning: '错误，坏', options: ['正确，好', '错误，坏', '共同，一起', '在...之前'] },
+            { id: 'p17', type: '前缀', text: 'co-', examples: [{ word: 'cooperate', phonetic: '/koʊˈɑːpəreɪt/', meaning: '合作', split: 'co + operate' }, { word: 'coworker', phonetic: '/ˈkoʊwɜːrkər/', meaning: '同事', split: 'co + worker' }], correctMeaning: '共同，一起', options: ['分离，相反', '向外，出', '跨越，转移', '共同，一起'] },
+            { id: 'p18', type: '前缀', text: 'en-/em-', examples: [{ word: 'enrich', phonetic: '/ɪnˈrɪtʃ/', meaning: '使丰富', split: 'en + rich' }, { word: 'encourage', phonetic: '/ɪnˈkɜːrɪdʒ/', meaning: '鼓励', split: 'en + courage' }], correctMeaning: '使...，放入，向内', options: ['使...，放入，向内', '向外，出', '在...之下', '反对，抗'] },
+            { id: 'p19', type: '前缀', text: 'bi-', examples: [{ word: 'bicycle', phonetic: '/ˈbaɪsɪkl/', meaning: '自行车', split: 'bi + cycle' }, { word: 'bilingual', phonetic: '/baɪˈlɪŋɡwəl/', meaning: '双语的', split: 'bi + lingual' }], correctMeaning: '两个，双', options: ['三个，三', '一半，部分', '两个，双', '很多，多'] },
+            { id: 'p20', type: '前缀', text: 'semi-', examples: [{ word: 'semicircle', phonetic: '/ˈsemisɜːrkl/', meaning: '半圆', split: 'semi + circle' }, { word: 'semifinal', phonetic: '/ˌsemiˈfaɪnl/', meaning: '半决赛', split: 'semi + final' }], correctMeaning: '一半，部分', options: ['全部，整体', '两个，双', '超过，超级', '一半，部分'] },
+            { id: 'p21', type: '前缀', text: 'ab-', examples: [{ word: 'abnormal', phonetic: '/æbˈnɔːrml/', meaning: '反常的', split: 'ab + normal' }, { word: 'abuse', phonetic: '/əˈbjuːs/', meaning: '滥用', split: 'ab + use' }], correctMeaning: '远离，相反，坏', options: ['靠近，支持', '远离，相反，坏', '在...之上', '再次'] },
+            { id: 'p22', type: '前缀', text: 'ad-', examples: [{ word: 'advance', phonetic: '/ədˈvæns/', meaning: '前进', split: 'ad + vance' }, { word: 'adapt', phonetic: '/ədˈæpt/', meaning: '适应', split: 'ad + apt' }], correctMeaning: '朝向，去，强调', options: ['远离', '朝向，去，强调', '反对', '在...之间'] },
+            { id: 'p23', type: '前缀', text: 'auto-', examples: [{ word: 'automatic', phonetic: '/ˌɔːtəˈmætɪk/', meaning: '自动的', split: 'auto + matic' }, { word: 'autograph', phonetic: '/ˈɔːtəɡræf/', meaning: '亲笔签名', split: 'auto + graph' }], correctMeaning: '自己，自动', options: ['别人，他者', '共同，一起', '自己，自动', '超过，超级'] },
+            { id: 'p24', type: '前缀', text: 'micro-', examples: [{ word: 'microscope', phonetic: '/ˈmaɪkrəskoʊp/', meaning: '显微镜', split: 'micro + scope' }, { word: 'microwave', phonetic: '/ˈmaɪkrəweɪv/', meaning: '微波', split: 'micro + wave' }], correctMeaning: '微小', options: ['巨大', '微小', '多个', '一半'] },
+            { id: 'p25', type: '前缀', text: 'macro-', examples: [{ word: 'macroeconomics', phonetic: '/ˌmækroʊˌiːkəˈnɑːmɪks/', meaning: '宏观经济学', split: 'macro + economics' }, { word: 'macrocosm', phonetic: '/ˈmækroʊkɑːzəm/', meaning: '宏观世界', split: 'macro + cosm' }], correctMeaning: '宏大，宏观', options: ['微小', '宏大，宏观', '跨越', '相同'] },
+            { id: 'p26', type: '前缀', text: 'tele-', examples: [{ word: 'television', phonetic: '/ˈtelɪvɪʒn/', meaning: '电视', split: 'tele + vision' }, { word: 'telescope', phonetic: '/ˈtelɪskoʊp/', meaning: '望远镜', split: 'tele + scope' }], correctMeaning: '远，远距离', options: ['近，相邻', '大，宏伟', '远，远距离', '时间，时代'] },
+            { id: 'p27', type: '前缀', text: 'multi-', examples: [{ word: 'multiple', phonetic: '/ˈmʌltɪpl/', meaning: '多重的', split: 'multi + ple' }, { word: 'multinational', phonetic: '/ˌmʌltiˈnæʃnəl/', meaning: '跨国的', split: 'multi + national' }], correctMeaning: '很多，多', options: ['唯一，单', '很多，多', '很少，寡', '全部'] },
+            { id: 'p28', type: '前缀', text: 'mono-', examples: [{ word: 'monopoly', phonetic: '/məˈnɑːpəli/', meaning: '垄断', split: 'mono + poly' }, { word: 'monotone', phonetic: '/ˈmɑːnətoʊn/', meaning: '单调的', split: 'mono + tone' }], correctMeaning: '单一，一个', options: ['单一，一个', '两个', '多个', '一半'] },
+            { id: 'p29', type: '前缀', text: 'poly-', examples: [{ word: 'polygon', phonetic: '/ˈpɑːliɡɑːn/', meaning: '多边形', split: 'poly + gon' }, { word: 'polytechnic', phonetic: '/ˌpɑːliˈteknɪk/', meaning: '理工的', split: 'poly + technic' }], correctMeaning: '多，多个', options: ['单一', '多，多个', '没有', '远距离'] },
+            { id: 'p30', type: '前缀', text: 'neo-', examp
